@@ -14,7 +14,9 @@ import { UpdateReaderDto } from './dto/update-readers.dto';
 import { CreateReadersDto } from './dto/readers-user.dto';
 import { Public } from 'src/auth/decorator/public.decorator';
 import { JwtguardGuard } from 'src/auth/guard/jwtguard.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags("Readers")
 @UseGuards(JwtguardGuard)
 @Controller('readers')
 export class ReadersController {
@@ -36,6 +38,7 @@ export class ReadersController {
     return this.userService.findOne(id);
   }
 
+
   @Public()
   @Put(':id')
   update(
@@ -44,6 +47,16 @@ export class ReadersController {
   ) {
     return this.userService.update(id, updateUserDto);
   }
+
+  @Public()
+  @Put(':email')
+  updateById(
+    @Param('email') email: string,
+    @Body() updateUserDto: UpdateReaderDto,
+  ) {
+    return this.userService.updateByEmail(email, updateUserDto);
+  }
+
 
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {

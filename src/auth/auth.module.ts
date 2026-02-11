@@ -18,7 +18,7 @@ import { LocalStrageyPassport } from './strategies/local.strategy';
       useFactory: (configService: ConfigType<typeof config>) => {
         return {
           secret: configService.jwtKey,
-          signOptions: {expiresIn: '6d'}
+          signOptions: {expiresIn: '2h'}
         };
       },
       inject: [config.KEY],

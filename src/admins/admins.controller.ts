@@ -18,8 +18,10 @@ import { UpdateAdminDto } from './dto/update-admin.dto';
 import { Role } from 'src/auth/models/roles.model';
 import { Roles } from 'src/auth/decorator/roles.decorator';
 import { RolesGuard } from 'src/auth/guard/roles.guard';
+import { ApiTags } from '@nestjs/swagger';
 
 @UseGuards(JwtguardGuard,RolesGuard)
+@ApiTags("admin")
 @Controller('admin')
 export class AdminsController {
   constructor(private readonly userService: AdminsService) {}

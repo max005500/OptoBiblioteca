@@ -12,13 +12,18 @@ import { InjectRepository } from '@nestjs/typeorm';
 @Injectable()
 export class ReadersService {
   constructor(
-    @InjectRepository(Readers) private userRepo: Repository<Readers>,
+    @InjectRepository(Readers) private readerRepo: Repository<Readers>,
   ) {}
   async create(createUserDto: CreateReadersDto) {
     try {
       // const user = this.userRepo.create(createUserDto);
-      const reader = await this.userRepo.save({...createUserDto,Book:{isbn: createUserDto.bookIsbn} });
+      const reader = await this.readerRepo.save({
+        ...createUserDto,
+        book: {ISBN: createUserDto.bookIsbn}
+      })
+
       return reader;
+
     } catch (err) {
       throw new InternalServerErrorException(
         'ocurrio un error mira la terminal para mas informacion',
@@ -27,30 +32,49 @@ export class ReadersService {
   }
 
   async findAll() {
-    return await this.userRepo.find();
+    return await this.readerRepo.find();
   }
 
   async findOne(id: number) {
-    const userSt = await this.userRepo.findOneBy({ id: id });
+    const userSt = await this.readerRepo.findOneBy({ id: id });
     if (!userSt) throw new NotFoundException(`user with id: ${id} not exist`);
 
     return userSt;
   }
 
   async findOneByEmail(email: string) {
-    const userSt = await this.userRepo.findOneBy({ email: email });
+    const userSt = await this.readerRepo.findOneBy({ email: email });
     if (!userSt)
       throw new NotFoundException(`user with email: ${email} not exist`);
 
     return userSt;
   }
+  async updateByEmail(email, updateUserDto: UpdateReaderDto) {
+    try {
+
+      const userSt = await this.findOneByEmail(email);
+      if (!userSt) throw new NotFoundException(`user with email: ${email} not exist`);
+      this.readerRepo.merge(userSt,updateUserDto)
+      return await this.readerRepo.save(userSt);
+
+    } catch (err) {
+      console.error(err.data);
+      throw new InternalServerErrorException(
+        'ocurrio un error mira la terminal para mas informacion',
+      );
+    }
+  }
+
 
   async update(id: number, updateUserDto: UpdateReaderDto) {
     try {
-      const userSt = await this.userRepo.preload({ id: id, ...updateUserDto });
+      const userSt = await this.readerRepo.preload({ id: id, ...updateUserDto });
       if (!userSt) throw new NotFoundException(`user with id: ${id} not exist`);
-      await this.userRepo.save(userSt);
-      return userSt;
+
+      this.readerRepo.merge(userSt,updateUserDto)
+
+      return await this.readerRepo.save(userSt);
+
     } catch (err) {
       console.error(err.data);
       throw new InternalServerErrorException(
@@ -61,7 +85,7 @@ export class ReadersService {
 
   async remove(id: number) {
     const userSt = await this.findOne(id);
-    await this.userRepo.remove(userSt);
+    await this.readerRepo.remove(userSt);
     return { message: 'objeto borrado exitosamente' };
   }
 }

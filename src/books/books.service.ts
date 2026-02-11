@@ -30,7 +30,7 @@ libros de la base de datos y asi no generar un JSON muy Grande
           ISBN: 'ASC',
         },
         take: limit,
-        skip: limit * (offset + 1),
+        skip: limit * (offset - 1),
       })
       .catch(() => {
         throw new InternalServerErrorException(` not found`);
@@ -66,6 +66,7 @@ Crate, agrega un nuevo libro a la base de datos
 */
 
   async updateBooks(ISBN: string, updateBookDto: UpdateBookDto) {
+
     const updateBook = await this.books
       .findOneOrFail({ where: { ISBN }, relations: { readers: true } })
       .catch(() => {
